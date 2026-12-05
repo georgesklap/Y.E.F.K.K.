@@ -2210,7 +2210,14 @@ function monthData(y,m,hireISO,fam){
  return {base:v,c4:Math.round(v*4)/100,kind:'projection',step:f.step};
 }
 const clear=msg=>{['efAvgOut','efYearsOut','efPreOut','efPostOut','efTotalOut'].forEach(i=>{if($(i))$(i).textContent='—'});$('efStatus').textContent=msg;const sub=document.querySelector('#efapaxView .ef-subtitle');if(sub)sub.textContent='—';const sb=$('efServiceBody');if(sb)sb.innerHTML='';for(let y=2000;y<=2050;y++){const w=$('efWage'+y);if(!w)continue;w.textContent='—';$('efPay'+y).textContent='—';const r=w.closest('tr');if(r)r.style.display='none';}};
-function render(){
+// ν. 4461/2017 άρθρο 94 παρ. 8–9 (εγκ. Φ.80020/οικ.26004/Δ15.403/26-9-2017, ισχύει και για ΤΠΔΥ):
+ // ο μέσος όρος 2009–2013 αναπροσαρμόζεται με τη μεταβολή του μέσου ετήσιου ΔΤΚ (ΕΛΣΤΑΤ) από το 2015
+ // έως το έτος πριν από την αποχώρηση· ετήσιος συντελεστής με 3 δεκαδικά, σωρευμένος όχι μικρότερος του 1.
+ // Για έτη χωρίς δημοσιευμένο ΔΤΚ δεν προβλέπεται μεταβολή.
+ const EF_CPI_CHG={2015:-1.7,2016:-0.8,2017:1.1,2018:0.6,2019:0.3,2020:-1.2,2021:1.2,2022:9.6,2023:3.5,2024:2.7,2025:2.5};
+ const efCumCoef=exitYear=>{let c=1;for(let y=2015;y<exitYear;y++){if(EF_CPI_CHG[y]===undefined)continue;c*=Math.round((1+EF_CPI_CHG[y]/100)*1000)/1000;}return Math.max(1,c);};
+ window.yefEfapaxCoef=efCumCoef;
+ function render(){
  const chosen=selectedDate(),fam=familySelect.value,hireISO=$('hireDate')?.value||'';
  const dateOut=$('efLinkedDate');if(dateOut)dateOut.textContent=chosen.iso.split('-').reverse().join('/');
  const hU=hireUTC(hireISO);
@@ -2261,7 +2268,7 @@ function render(){
  // Προ-2014 τμήμα: 60% × μέσος μηνιαίος μισθός πενταετίας 01/2009–12/2013 × έτη έως 31/12/2013.
  const avg=preW?preSum/preW:NaN;
  const years=Math.max(0,(Date.UTC(2014,0,1)-hU)/(365.2425*86400000));
- const pre=years>0&&Number.isFinite(avg)?avg*.6*years:0;
+ const pre=years>0&&Number.isFinite(avg)?avg*.6*years*efCumCoef(chosen.year):0;
  $('efAvgOut').textContent=years>0?fmt(avg):'—';$('efYearsOut').textContent=years.toFixed(2).replace('.',',')+' έτη';
  $('efPreOut').textContent=fmt(pre);$('efPostOut').textContent=fmt(post);$('efTotalOut').textContent=fmt(pre+post);
  $('efStatus').textContent='Εκτίμηση έως '+chosen.iso.split('-').reverse().join('/')+' · 4% εισφορά';
