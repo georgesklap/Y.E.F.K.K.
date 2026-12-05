@@ -726,7 +726,7 @@ window.PAY_TABLE = {"ranges":[{"step":"1 (ΦΡΟΥΡΟΣ)","from":0.0,"to":3.0,"
   const fmt = n => (Math.round((Number(n)||0)*100)/100).toFixed(2).replace('.', ',');
   const LS = 'eidiko_v22_state';
   // Νυχτερινή απασχόληση: 3,33 € ανά ώρα (ν. 5246/2025 άρθρο 24 εβ). Βάρδια 22:00–06:00 = 8 ώρες.
-  const NIGHT_HOURLY_RATE = 3.33, NIGHT_HOURS_PER_SHIFT = 8;
+  const NIGHT_HOURLY_RATE = 3.33, NIGHT_HOURS_PER_SHIFT = 8, NIGHT_MONTHLY_HOURS_CAP = 64;
   const NIGHT_SHIFT_RATE = Math.round(NIGHT_HOURS_PER_SHIFT * NIGHT_HOURLY_RATE * 100) / 100; // 26,64 €
 
   let selectedShift = 'P';
@@ -1123,8 +1123,8 @@ if ($('slipNet')) $('slipNet').textContent = fmt((regular + bonus - regularDeds)
     cell.addEventListener('click', function(){
       applyShift(key);
       renderCalendar();
-      $('nightCount').value = $('sumNights').textContent;
-      $('fiveDaysCount').value = $('sumFivedays').textContent;
+      $('nightCount').value = paidNightsCount();
+      $('fiveDaysCount').value = paidFivesCount();
       compute();
     });
 
@@ -1156,6 +1156,7 @@ if ($('slipNet')) $('slipNet').textContent = fmt((regular + bonus - regularDeds)
   function updateCountsFromCalendar(){
     let nights = 0;
     let fives = 0;
+    const regime2027 = calYear >= 2027; // ειδικό μισθολόγιο Σωμάτων Ασφαλείας από 01/01/2027
 
     const dim = new Date(calYear, calMonth, 0).getDate();
 
@@ -1175,15 +1176,36 @@ if ($('slipNet')) $('slipNet').textContent = fmt((regular + bonus - regularDeds)
         nights += 1;
       }
 
-      // Πενθήμερα: Παρασκευή νύχτα, Σάββατο/Κυριακή όλες οι βάρδιες
-      if ((day === 5 && hasNight) || ((day === 6 || day === 0) && hasWeekendDuty)){
+      // Πενθήμερα: Παρασκευή νύχτα, Σάββατο/Κυριακή όλες οι βάρδιες.
+      // Από 2027 η διπλή βάρδια ΠΝ Σαββάτου/Κυριακής μετρά 2 (δύο πραγματικές βάρδιες).
+      if (day === 5 && hasNight){
         fives += 1;
+      } else if ((day === 6 || day === 0) && hasWeekendDuty){
+        fives += (regime2027 && val === 'PN') ? 2 : 1;
       }
+    }
+
+    // Από 01/01/2027: μηνιαίο πλαφόν αποζημίωσης.
+    // Πενθήμερα: όσα τα Σαββατοκύριακα του μήνα (μέγιστο πλήθος Σαββάτων ή Κυριακών: 4 ή 5).
+    // Νυχτερινά: 64 ώρες = 8 οκτάωρες νύχτες. Το ημερολόγιο δείχνει όλες τις πραγματικές βάρδιες.
+    let paidFives = fives, paidNights = nights;
+    if (regime2027){
+      let sat = 0, sun = 0;
+      for (let d = 1; d <= dim; d++){
+        const wd = new Date(calYear, calMonth - 1, d).getDay();
+        if (wd === 6) sat++; else if (wd === 0) sun++;
+      }
+      paidFives = Math.min(fives, Math.max(sat, sun));
+      paidNights = Math.min(nights, NIGHT_MONTHLY_HOURS_CAP / NIGHT_HOURS_PER_SHIFT);
     }
 
     $('sumNights').textContent = String(nights);
     $('sumFivedays').textContent = String(fives);
+    $('sumNights').dataset.paid = String(paidNights);
+    $('sumFivedays').dataset.paid = String(paidFives);
   }
+  function paidNightsCount(){ const e = $('sumNights'); return e.dataset.paid ?? e.textContent; }
+  function paidFivesCount(){ const e = $('sumFivedays'); return e.dataset.paid ?? e.textContent; }
 
   function clearCurrentMonth(){
     const dim = new Date(calYear, calMonth, 0).getDate();
@@ -1191,8 +1213,8 @@ if ($('slipNet')) $('slipNet').textContent = fmt((regular + bonus - regularDeds)
       delete shifts[iso(calYear, calMonth, d)];
     }
     renderCalendar();
-    $('nightCount').value = $('sumNights').textContent;
-    $('fiveDaysCount').value = $('sumFivedays').textContent;
+    $('nightCount').value = paidNightsCount();
+    $('fiveDaysCount').value = paidFivesCount();
     compute();
   }
 
@@ -1217,8 +1239,8 @@ if ($('slipNet')) $('slipNet').textContent = fmt((regular + bonus - regularDeds)
       }
     }
     renderCalendar();
-    $('nightCount').value = $('sumNights').textContent;
-    $('fiveDaysCount').value = $('sumFivedays').textContent;
+    $('nightCount').value = paidNightsCount();
+    $('fiveDaysCount').value = paidFivesCount();
     compute();
   }
 
@@ -1353,8 +1375,8 @@ if ($('slipNet')) $('slipNet').textContent = fmt((regular + bonus - regularDeds)
     });
 
     renderCalendar();
-    $('nightCount').value = $('sumNights').textContent;
-    $('fiveDaysCount').value = $('sumFivedays').textContent;
+    $('nightCount').value = paidNightsCount();
+    $('fiveDaysCount').value = paidFivesCount();
     compute();
   }
 
@@ -2284,28 +2306,55 @@ function calc(){
  const last=new Date(year,month,0,12), keys=Object.keys(shifts).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
  const first=keys.length?dateFrom(keys[0]):new Date(year,0,1,12);
  let cursor=weekStart(first),end=weekStart(last);
- let earnedHoliday=0,earnedFive=0,repaid=0,hoursBalance=0;
- const isDuty=v=>['P','A','N','PN'].includes(v);
+ // ΠΔ 215/2006 άρθρο 16: βάρδιες 8,5 ωρών (παρ. 2α), υποχρεωτική εβδομαδιαία εργασία 34,5 ώρες (παρ. 11),
+ // ημερήσια ανάπαυση μέσα στην εβδομάδα με συμψηφισμό (παρ. 6), ημίωρα σε εξαμηνιαία βάση (παρ. 2β).
+ // 4 βάρδιες = 34 ώρες = κανονική εβδομάδα· κάθε βάρδια πέραν της 4ης = 1 οφειλόμενο ρεπό.
+ let earnedHoliday=0,earnedExtra=0,repaid=0,halfHours=0;
+ const HOL_RULE_FROM='2027-01-01';
+ const SHIFTS={P:1,A:1,N:1,PN:2}; // ΠΝ = πρωινή + νυχτερινή την ίδια ημέρα = 2 βάρδιες
+ const isDuty=v=>!!SHIFTS[v];
  const holidayCache={};const getH=y=>holidayCache[y]||(holidayCache[y]=holidays(y));
- while(cursor<=end){
-  let duties=0,leave=0,rests=0,weekHours=0;
-  for(let i=0;i<7;i++){
-   const d=new Date(cursor);d.setDate(cursor.getDate()+i);if(d>last)continue;
-   const k=iso(d),v=shifts[k];
-   if(isDuty(v)) {duties++;weekHours+=8.5;if(getH(d.getFullYear()).has(k))earnedHoliday++;}
-   if(v==='LEAVE')leave++;
-   if(v==='R')rests++;
+ const semStart=new Date(last.getFullYear(),last.getMonth()<6?0:6,1,12);
+ // Αργίες από 01/01/2027: +1 ρεπό ανά ημερολογιακή αργία, όταν η ώρα έναρξης ή λήξης βάρδιας πέφτει
+ // στην αργία (πρότυπο Π.Δ. 77/2026 άρθρο 23 παρ. 2 / Π.Δ. 68/2003 άρθρο 2). Η νύχτα (Ν, ΠΝ) λήγει
+ // την επόμενη ημέρα. Μία πίστωση ανά αργία· πίστωση στην ημερομηνία της αργίας.
+ // Για αργίες έως 31/12/2026 παραμένει ο προηγούμενος κανόνας (ημέρα έναρξης).
+ {
+  const firstH=new Date(Math.max(dateFrom(HOL_RULE_FROM).getTime(),first.getTime()));
+  for(let y=firstH.getFullYear();y<=last.getFullYear();y++){
+   getH(y).forEach((name,k)=>{
+    const h=dateFrom(k);if(k<HOL_RULE_FROM||h>last||h<first)return;
+    const prev=new Date(h);prev.setDate(h.getDate()-1);const pv=shifts[iso(prev)];
+    if(isDuty(shifts[k])||pv==='N'||pv==='PN')earnedHoliday++;
+   });
   }
-  if(duties>=5)earnedFive+=Math.floor(duties/5);
-  // Confirmed example: 3 duty + 2 leave + 2 rests => one previously owed rest repaid.
-  if(duties===3&&leave===2&&rests>=2)repaid++;
-  // Hours are informational; do not subtract leave days from 34.5 without an agreed rule.
-  if(duties+leave+rests>=7) hoursBalance+=weekHours-34.5;
+ }
+ while(cursor<=end){
+  let shiftsN=0,leave=0,rests=0,filled=0,hasHoliday=false;
+  const weekMonday=new Date(cursor);
+  for(let i=0;i<7;i++){
+   const d=new Date(cursor);d.setDate(cursor.getDate()+i);
+   const k=iso(d),hol=getH(d.getFullYear()).has(k);
+   if(hol)hasHoliday=true;
+   if(d>last)continue;
+   const v=shifts[k];
+   if(v)filled++;
+   if(isDuty(v)){shiftsN+=SHIFTS[v];if(hol&&k<HOL_RULE_FROM)earnedHoliday++;}
+   if(v==='LEAVE')leave++;
+   if(v==='R'||v==='AD')rests++; // ΠΔ 215/2006 άρθρο 16 παρ. 14: το αδιάθετο λογίζεται ως ημερήσια ανάπαυση
+  }
+  const complete=filled===7;
+  if(shiftsN>4)earnedExtra+=shiftsN-4;
+  if(complete&&!leave&&!hasHoliday&&shiftsN<4)repaid+=4-shiftsN;
+  // Επιβεβαιωμένο παράδειγμα: 3 βάρδιες + 2 άδεια + 2 ρεπό => εξοφλείται ένα οφειλόμενο ρεπό.
+  if(complete&&shiftsN===3&&leave===2&&rests>=2)repaid++;
+  // Εβδομάδες με άδεια ή αργία δεν μετρούν στα ημίωρα: δεν ορίζεται μείωση των 34,5 ωρών.
+  if(complete&&!leave&&!hasHoliday&&weekMonday>=semStart)halfHours-=0.5;
   cursor.setDate(cursor.getDate()+7);
  }
- const balance=(+extras.repoOpening||0)+earnedHoliday+earnedFive-repaid+(+extras.repoCorrection||0);
- const hours=(+extras.hoursOpening||0)+hoursBalance+(+extras.hoursCorrection||0);
- $('repoSummary').innerHTML=`Οφειλόμενα ρεπό: ${balance}<br>Υπόλοιπο ωρών: ${hours.toFixed(1)}`;
+ const balance=(+extras.repoOpening||0)+earnedHoliday+earnedExtra-repaid+(+extras.repoCorrection||0);
+ const hours=(+extras.hoursOpening||0)+halfHours+(+extras.hoursCorrection||0);
+ $('repoSummary').innerHTML=`Οφειλόμενα ρεπό: ${balance}<br>Ημίωρα εξαμήνου: ${hours.toFixed(1).replace('.',',')} ώρες`;
  const grid=$('calGrid');if(grid){
   grid.querySelectorAll('.day').forEach(cell=>{
    const num=cell.querySelector('.num');if(!num)return;
