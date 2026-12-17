@@ -719,6 +719,48 @@ window.PAY_TABLE = {"ranges":[{"step":"1 (ΦΡΟΥΡΟΣ)","from":0.0,"to":3.0,"
 })();
 </script>
 <script>
+/* Βάρδιες → Μισθολόγιο (v59). Ενεργοποιείται ΜΟΝΟ όταν η σελίδα ανοίγει από την εφαρμογή «Βάρδιες»
+   με σύνδεσμο ...#vardies=... Χωρίς αυτόν δεν αλλάζει τίποτα. Τα δεδομένα βρίσκονται στο μέρος του
+   συνδέσμου μετά το #, που δεν στέλνεται ποτέ σε server. Εκτελείται πριν από το app.js, οπότε το
+   ημερολόγιο φορτώνει τις βάρδιες σαν να είχαν καταχωριστεί χειροκίνητα.
+   - Ημερομηνίες με βάρδια στις Βάρδιες: καταχωρίζονται / αντικαθίστανται εδώ.
+   - Ημερομηνίες που διαγράφηκαν σκόπιμα στις Βάρδιες (p.deleted): διαγράφονται εδώ.
+   - Όλες οι άλλες ημερομηνίες (π.χ. παλαιό ιστορικό) μένουν όπως είναι· κενό ≠ διαγραφή.
+   - ΑΙΜ / ΑΝ → ΑΔΕΙΑ (ίδια υπολογιστική συμπεριφορά).
+   - Την πρώτη φορά κρατείται αντίγραφο του ημερολογίου στο 'yefkk_vardies_backup'.
+   - Δεν αγγίζονται ρυθμίσεις μισθού, τιμές αποζημιώσεων ή υπόλοιπα. */
+(function(){
+  'use strict';
+  var PREFIX = '#vardies=', LS = 'eidiko_v22_state', BK = 'yefkk_vardies_backup';
+  var DAY = /^\d{4}-\d{2}-\d{2}$/;
+  var MAP = {P:'P', A:'A', N:'N', PN:'PN', AD:'AD', R:'R', LEAVE:'LEAVE', AIM:'LEAVE', AN:'LEAVE'};
+  function apply(hash){
+    if (!hash || hash.indexOf(PREFIX) !== 0) return false;
+    try {
+      var p = JSON.parse(decodeURIComponent(hash.slice(PREFIX.length)));
+      if (!p || p.v !== 1 || !p.shifts || typeof p.shifts !== 'object') return false;
+      var del = Array.isArray(p.deleted) ? p.deleted : [];
+      var s = {};
+      try { s = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { s = {}; }
+      var old = (s.shifts && typeof s.shifts === 'object') ? s.shifts : {};
+      if (!localStorage.getItem(BK)) localStorage.setItem(BK, JSON.stringify({createdAt: new Date().toISOString(), shifts: old}));
+      var out = {};
+      Object.keys(old).forEach(function(k){ out[k] = old[k]; });
+      del.forEach(function(k){ if (DAY.test(k) && !p.shifts[k]) delete out[k]; });
+      Object.keys(p.shifts).forEach(function(k){ var v = MAP[p.shifts[k]]; if (DAY.test(k) && v) out[k] = v; });
+      s.shifts = out;
+      if (p.y >= 2000 && p.y <= 2100 && p.m >= 1 && p.m <= 12) { s.calYear = p.y; s.calMonth = p.m; }
+      localStorage.setItem(LS, JSON.stringify(s));
+      return true;
+    } catch (e) { return false; }
+    finally { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  }
+  apply(location.hash);
+  // Αν το Μισθολόγιο ήταν ήδη ανοιχτό, αλλάζει μόνο το # χωρίς νέα φόρτωση: εφαρμογή και επαναφόρτωση.
+  window.addEventListener('hashchange', function(){ if (apply(location.hash)) location.reload(); });
+})();
+</script>
+<script>
 /* Embedded app.js */
 
 (function(){
