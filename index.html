@@ -273,7 +273,7 @@ body:has(#pensionView[style*="display: block"]) #salaryView {display:none!import
 </style>
 </head>
 <body>
-<div class="calc-tabs" style="margin-left:3%;margin-right:3%"><button type="button" class="calc-tab active" id="tabSalary">Υπολογιστής Μισθοδοσίας</button><button type="button" class="calc-tab" id="tabPension">Υπολογιστής Σύνταξης</button><button type="button" class="calc-tab" id="tabEfapax">Εφάπαξ</button></div><div id="salaryView">  <div class="page">
+<div class="calc-tabs" style="margin-left:3%;margin-right:3%"><button type="button" class="calc-tab active" id="tabSalary">Υπολογιστής Μισθοδοσίας</button><button type="button" class="calc-tab" id="tabPension">Υπολογιστής Σύνταξης</button><button type="button" class="calc-tab" id="tabEfapax">Εφάπαξ</button><button type="button" class="calc-tab" id="tabTax">Εκκαθάριση Φόρου</button></div><div id="salaryView">  <div class="page">
     <header class="topbar">
       <div class="brand">
         
@@ -669,6 +669,7 @@ body:has(#pensionView[style*="display: block"]) #salaryView {display:none!import
 <section class="panel"><h2>5. Εξέλιξη ποσοστού αναπλήρωσης</h2><div class="pgrid"><div class="pmetric">30 έτη<strong id="pnRate30">—</strong></div><div class="pmetric">35 έτη<strong id="pnRate35">—</strong></div><div class="pmetric">37 έτη<strong id="pnRate37">—</strong></div><div class="pmetric">40 έτη<strong id="pnRate40">—</strong></div></div></section>
 <section class="panel"><h2>6. Εξαγορά πλασματικών ετών</h2><div class="pgrid"><div class="field"><label>Μήνες εξαγοράς</label><input id="pnBuyMonths" type="number" min="0" value="18"></div><div class="field"><label>Μηνιαίες αποδοχές βάσης (€)</label><input id="pnBuyWage" type="number" min="0" value="1500"></div><div class="field"><label>Ποσοστό εισφοράς (%)</label><input id="pnBuyRate" type="number" min="0" step="0.01" value="20"></div></div><div class="pmetric">Ενδεικτικό συνολικό κόστος<strong id="pnBuyTotal">—</strong></div></section>
 </div>
+<div id="taxView" class="page" style="display:none"></div>
   <script>
 /* Embedded data.js */
 window.PAY_TABLE = {"ranges":[{"step":"1 (ΦΡΟΥΡΟΣ)","from":0.0,"to":3.0,"label":"0-3(ΦΡΟΥΡΟΣ)"},{"step":"2 (ΦΡΟΥΡΟΣ)","from":3.0,"to":5.0,"label":"3-5(ΦΡΟΥΡΟΣ)"},{"step":"3 (ΦΡΟΥΡΟΣ)","from":5.0,"to":7.0,"label":"5-7(ΦΡΟΥΡΟΣ)"},{"step":"4 (ΦΡΟΥΡΟΣ)","from":7.0,"to":9.0,"label":"7-9(ΦΡΟΥΡΟΣ)"},{"step":"5 (ΦΡΟΥΡΟΣ)","from":9.0,"to":10.0,"label":"9-10(ΦΡΟΥΡΟΣ)"},{"step":"5 (ΥΠΑΡΧ Β)","from":10.0,"to":11.0,"label":"10-11(ΥΠΑΡΧ Β)"},{"step":"6 (ΥΠΑΡΧ Β)","from":11.0,"to":13.0,"label":"11-13(ΥΠΑΡΧ Β)"},{"step":"7 (ΥΠΑΡΧ Β)","from":13.0,"to":15.0,"label":"13-15(ΥΠΑΡΧ Β)"},{"step":"8 (ΥΠΑΡΧ Β)","from":15.0,"to":17.0,"label":"15-17(ΥΠΑΡΧ Β)"},{"step":"9 (ΥΠΑΡΧ Β)","from":17.0,"to":19.0,"label":"17-19(ΥΠΑΡΧ Β)"},{"step":"10 (ΥΠΑΡΧ Β)","from":19.0,"to":20.0,"label":"19-20(ΥΠΑΡΧ Β)"},{"step":"10 (ΥΠΑΡΧ Α)","from":20.0,"to":21.0,"label":"20-21(ΥΠΑΡΧ Α)"},{"step":"11 (ΥΠΑΡΧ Α)","from":21.0,"to":23.0,"label":"21-23(ΥΠΑΡΧ Α)"},{"step":"12 (ΥΠΑΡΧ Α)","from":23.0,"to":25.0,"label":"23-25(ΥΠΑΡΧ Α)"},{"step":"13 (ΥΠΑΡΧ Α)","from":25.0,"to":27.0,"label":"25-27(ΥΠΑΡΧ Α)"},{"step":"14 (ΥΠΑΡΧ Α)","from":27.0,"to":28.0,"label":"27-28(ΥΠΑΡΧ Α)"},{"step":"14 (ΑΡΧΙΦΥΛΑΚΑΣ)","from":28.0,"to":29.0,"label":"28-29(ΑΡΧΙΦΥΛΑΚΑΣ)"},{"step":"15 (ΑΡΧΙΦΥΛΑΚΑΣ)","from":29.0,"to":31.0,"label":"29-31(ΑΡΧΙΦΥΛΑΚΑΣ)"},{"step":"16 (ΑΡΧΙΦΥΛΑΚΑΣ)","from":31.0,"to":33.0,"label":"31-33(ΑΡΧΙΦΥΛΑΚΑΣ)"},{"step":"17 (ΑΡΧΙΦΥΛΑΚΑΣ)","from":33.0,"to":35.0,"label":"33-35(ΑΡΧΙΦΥΛΑΚΑΣ)"},{"step":"18 (ΑΡΧΙΦΥΛΑΚΑΣ)","from":35.0,"to":37.0,"label":"35-37(ΑΡΧΙΦΥΛΑΚΑΣ)"},{"step":"19 (ΑΡΧΙΦΥΛΑΚΑΣ)","from":37.0,"to":39.0,"label":"37-39(ΑΡΧΙΦΥΛΑΚΑΣ)"},{"step":"20 (ΑΡΧΙΦΥΛΑΚΑΣ)","from":39.0,"to":999,"label":"39-40+(ΑΡΧΙΦΥΛΑΚΑΣ)"}],"byStep":{"1 (ΦΡΟΥΡΟΣ)":{"Άγαμος":{"base":1162.0,"duty":205.0,"child":0.0,"total":1367.0},"Έγγαμος χωρίς παιδιά":{"base":1162.0,"duty":275.0,"child":0.0,"total":1437.0},"1 παιδί":{"base":1162.0,"duty":335.0,"child":70.0,"total":1567.0},"2 παιδιά":{"base":1162.0,"duty":335.0,"child":120.0,"total":1617.0},"3 παιδιά":{"base":1162.0,"duty":335.0,"child":170.0,"total":1667.0},"4 παιδιά":{"base":1162.0,"duty":335.0,"child":220.0,"total":1717.0}},"2 (ΦΡΟΥΡΟΣ)":{"Άγαμος":{"base":1223.0,"duty":205.0,"child":0.0,"total":1428.0},"Έγγαμος χωρίς παιδιά":{"base":1223.0,"duty":275.0,"child":0.0,"total":1498.0},"1 παιδί":{"base":1223.0,"duty":335.0,"child":70.0,"total":1628.0},"2 παιδιά":{"base":1223.0,"duty":335.0,"child":120.0,"total":1678.0},"3 παιδιά":{"base":1223.0,"duty":335.0,"child":170.0,"total":1728.0},"4 παιδιά":{"base":1223.0,"duty":335.0,"child":220.0,"total":1778.0}},"3 (ΦΡΟΥΡΟΣ)":{"Άγαμος":{"base":1259.0,"duty":205.0,"child":0.0,"total":1464.0},"Έγγαμος χωρίς παιδιά":{"base":1259.0,"duty":275.0,"child":0.0,"total":1534.0},"1 παιδί":{"base":1259.0,"duty":335.0,"child":70.0,"total":1664.0},"2 παιδιά":{"base":1259.0,"duty":335.0,"child":120.0,"total":1714.0},"3 παιδιά":{"base":1259.0,"duty":335.0,"child":170.0,"total":1764.0},"4 παιδιά":{"base":1259.0,"duty":335.0,"child":220.0,"total":1814.0}},"4 (ΦΡΟΥΡΟΣ)":{"Άγαμος":{"base":1296.0,"duty":205.0,"child":0.0,"total":1501.0},"Έγγαμος χωρίς παιδιά":{"base":1296.0,"duty":275.0,"child":0.0,"total":1571.0},"1 παιδί":{"base":1296.0,"duty":335.0,"child":70.0,"total":1701.0},"2 παιδιά":{"base":1296.0,"duty":335.0,"child":120.0,"total":1751.0},"3 παιδιά":{"base":1296.0,"duty":335.0,"child":170.0,"total":1801.0},"4 παιδιά":{"base":1296.0,"duty":335.0,"child":220.0,"total":1851.0}},"5 (ΦΡΟΥΡΟΣ)":{"Άγαμος":{"base":1333.0,"duty":205.0,"child":0.0,"total":1538.0},"Έγγαμος χωρίς παιδιά":{"base":1333.0,"duty":275.0,"child":0.0,"total":1608.0},"1 παιδί":{"base":1333.0,"duty":335.0,"child":70.0,"total":1738.0},"2 παιδιά":{"base":1333.0,"duty":335.0,"child":120.0,"total":1788.0},"3 παιδιά":{"base":1333.0,"duty":335.0,"child":170.0,"total":1838.0},"4 παιδιά":{"base":1333.0,"duty":335.0,"child":220.0,"total":1888.0}},"5 (ΥΠΑΡΧ Β)":{"Άγαμος":{"base":1366.0,"duty":155.0,"child":0.0,"total":1521.0},"Έγγαμος χωρίς παιδιά":{"base":1366.0,"duty":225.0,"child":0.0,"total":1591.0},"1 παιδί":{"base":1366.0,"duty":285.0,"child":70.0,"total":1721.0},"2 παιδιά":{"base":1366.0,"duty":285.0,"child":120.0,"total":1771.0},"3 παιδιά":{"base":1366.0,"duty":285.0,"child":170.0,"total":1821.0},"4 παιδιά":{"base":1366.0,"duty":285.0,"child":220.0,"total":1871.0}},"6 (ΥΠΑΡΧ Β)":{"Άγαμος":{"base":1412.0,"duty":155.0,"child":0.0,"total":1567.0},"Έγγαμος χωρίς παιδιά":{"base":1412.0,"duty":225.0,"child":0.0,"total":1637.0},"1 παιδί":{"base":1412.0,"duty":285.0,"child":70.0,"total":1767.0},"2 παιδιά":{"base":1412.0,"duty":285.0,"child":120.0,"total":1817.0},"3 παιδιά":{"base":1412.0,"duty":285.0,"child":170.0,"total":1867.0},"4 παιδιά":{"base":1412.0,"duty":285.0,"child":220.0,"total":1917.0}},"7 (ΥΠΑΡΧ Β)":{"Άγαμος":{"base":1461.0,"duty":155.0,"child":0.0,"total":1616.0},"Έγγαμος χωρίς παιδιά":{"base":1461.0,"duty":225.0,"child":0.0,"total":1686.0},"1 παιδί":{"base":1461.0,"duty":285.0,"child":70.0,"total":1816.0},"2 παιδιά":{"base":1461.0,"duty":285.0,"child":120.0,"total":1866.0},"3 παιδιά":{"base":1461.0,"duty":285.0,"child":170.0,"total":1916.0},"4 παιδιά":{"base":1461.0,"duty":285.0,"child":220.0,"total":1966.0}},"8 (ΥΠΑΡΧ Β)":{"Άγαμος":{"base":1532.0,"duty":155.0,"child":0.0,"total":1687.0},"Έγγαμος χωρίς παιδιά":{"base":1532.0,"duty":225.0,"child":0.0,"total":1757.0},"1 παιδί":{"base":1532.0,"duty":285.0,"child":70.0,"total":1887.0},"2 παιδιά":{"base":1532.0,"duty":285.0,"child":120.0,"total":1937.0},"3 παιδιά":{"base":1532.0,"duty":285.0,"child":170.0,"total":1987.0},"4 παιδιά":{"base":1532.0,"duty":285.0,"child":220.0,"total":2037.0}},"9 (ΥΠΑΡΧ Β)":{"Άγαμος":{"base":1607.0,"duty":155.0,"child":0.0,"total":1762.0},"Έγγαμος χωρίς παιδιά":{"base":1607.0,"duty":225.0,"child":0.0,"total":1832.0},"1 παιδί":{"base":1607.0,"duty":285.0,"child":70.0,"total":1962.0},"2 παιδιά":{"base":1607.0,"duty":285.0,"child":120.0,"total":2012.0},"3 παιδιά":{"base":1607.0,"duty":285.0,"child":170.0,"total":2062.0},"4 παιδιά":{"base":1607.0,"duty":285.0,"child":220.0,"total":2112.0}},"10 (ΥΠΑΡΧ Β)":{"Άγαμος":{"base":1688.0,"duty":155.0,"child":0.0,"total":1843.0},"Έγγαμος χωρίς παιδιά":{"base":1688.0,"duty":225.0,"child":0.0,"total":1913.0},"1 παιδί":{"base":1688.0,"duty":285.0,"child":70.0,"total":2043.0},"2 παιδιά":{"base":1688.0,"duty":285.0,"child":120.0,"total":2093.0},"3 παιδιά":{"base":1688.0,"duty":285.0,"child":170.0,"total":2143.0},"4 παιδιά":{"base":1688.0,"duty":285.0,"child":220.0,"total":2193.0}},"10 (ΥΠΑΡΧ Α)":{"Άγαμος":{"base":1704.0,"duty":180.0,"child":0.0,"total":1884.0},"Έγγαμος χωρίς παιδιά":{"base":1704.0,"duty":250.0,"child":0.0,"total":1954.0},"1 παιδί":{"base":1704.0,"duty":310.0,"child":70.0,"total":2084.0},"2 παιδιά":{"base":1704.0,"duty":310.0,"child":120.0,"total":2134.0},"3 παιδιά":{"base":1704.0,"duty":310.0,"child":170.0,"total":2184.0},"4 παιδιά":{"base":1704.0,"duty":310.0,"child":220.0,"total":2234.0}},"11 (ΥΠΑΡΧ Α)":{"Άγαμος":{"base":1762.0,"duty":180.0,"child":0.0,"total":1942.0},"Έγγαμος χωρίς παιδιά":{"base":1762.0,"duty":250.0,"child":0.0,"total":2012.0},"1 παιδί":{"base":1762.0,"duty":310.0,"child":70.0,"total":2142.0},"2 παιδιά":{"base":1762.0,"duty":310.0,"child":120.0,"total":2192.0},"3 παιδιά":{"base":1762.0,"duty":310.0,"child":170.0,"total":2242.0},"4 παιδιά":{"base":1762.0,"duty":310.0,"child":220.0,"total":2292.0}},"12 (ΥΠΑΡΧ Α)":{"Άγαμος":{"base":1823.0,"duty":180.0,"child":0.0,"total":2003.0},"Έγγαμος χωρίς παιδιά":{"base":1823.0,"duty":250.0,"child":0.0,"total":2073.0},"1 παιδί":{"base":1823.0,"duty":310.0,"child":70.0,"total":2203.0},"2 παιδιά":{"base":1823.0,"duty":310.0,"child":120.0,"total":2253.0},"3 παιδιά":{"base":1823.0,"duty":310.0,"child":170.0,"total":2303.0},"4 παιδιά":{"base":1823.0,"duty":310.0,"child":220.0,"total":2353.0}},"13 (ΥΠΑΡΧ Α)":{"Άγαμος":{"base":1885.0,"duty":180.0,"child":0.0,"total":2065.0},"Έγγαμος χωρίς παιδιά":{"base":1885.0,"duty":250.0,"child":0.0,"total":2135.0},"1 παιδί":{"base":1885.0,"duty":310.0,"child":70.0,"total":2265.0},"2 παιδιά":{"base":1885.0,"duty":310.0,"child":120.0,"total":2315.0},"3 παιδιά":{"base":1885.0,"duty":310.0,"child":170.0,"total":2365.0},"4 παιδιά":{"base":1885.0,"duty":310.0,"child":220.0,"total":2415.0}},"14 (ΥΠΑΡΧ Α)":{"Άγαμος":{"base":1949.0,"duty":180.0,"child":0.0,"total":2129.0},"Έγγαμος χωρίς παιδιά":{"base":1949.0,"duty":250.0,"child":0.0,"total":2199.0},"1 παιδί":{"base":1949.0,"duty":310.0,"child":70.0,"total":2329.0},"2 παιδιά":{"base":1949.0,"duty":310.0,"child":120.0,"total":2379.0},"3 παιδιά":{"base":1949.0,"duty":310.0,"child":170.0,"total":2429.0},"4 παιδιά":{"base":1949.0,"duty":310.0,"child":220.0,"total":2479.0}},"14 (ΑΡΧΙΦΥΛΑΚΑΣ)":{"Άγαμος":{"base":2005.0,"duty":190.0,"child":0.0,"total":2195.0},"Έγγαμος χωρίς παιδιά":{"base":2005.0,"duty":260.0,"child":0.0,"total":2265.0},"1 παιδί":{"base":2005.0,"duty":320.0,"child":70.0,"total":2395.0},"2 παιδιά":{"base":2005.0,"duty":320.0,"child":120.0,"total":2445.0},"3 παιδιά":{"base":2005.0,"duty":320.0,"child":170.0,"total":2495.0},"4 παιδιά":{"base":2005.0,"duty":320.0,"child":220.0,"total":2545.0}},"15 (ΑΡΧΙΦΥΛΑΚΑΣ)":{"Άγαμος":{"base":2073.0,"duty":190.0,"child":0.0,"total":2263.0},"Έγγαμος χωρίς παιδιά":{"base":2073.0,"duty":260.0,"child":0.0,"total":2333.0},"1 παιδί":{"base":2073.0,"duty":320.0,"child":70.0,"total":2463.0},"2 παιδιά":{"base":2073.0,"duty":320.0,"child":120.0,"total":2513.0},"3 παιδιά":{"base":2073.0,"duty":320.0,"child":170.0,"total":2563.0},"4 παιδιά":{"base":2073.0,"duty":320.0,"child":220.0,"total":2613.0}},"16 (ΑΡΧΙΦΥΛΑΚΑΣ)":{"Άγαμος":{"base":2145.0,"duty":190.0,"child":0.0,"total":2335.0},"Έγγαμος χωρίς παιδιά":{"base":2145.0,"duty":260.0,"child":0.0,"total":2405.0},"1 παιδί":{"base":2145.0,"duty":320.0,"child":70.0,"total":2535.0},"2 παιδιά":{"base":2145.0,"duty":320.0,"child":120.0,"total":2585.0},"3 παιδιά":{"base":2145.0,"duty":320.0,"child":170.0,"total":2635.0},"4 παιδιά":{"base":2145.0,"duty":320.0,"child":220.0,"total":2685.0}},"17 (ΑΡΧΙΦΥΛΑΚΑΣ)":{"Άγαμος":{"base":2219.0,"duty":190.0,"child":0.0,"total":2409.0},"Έγγαμος χωρίς παιδιά":{"base":2219.0,"duty":260.0,"child":0.0,"total":2479.0},"1 παιδί":{"base":2219.0,"duty":320.0,"child":70.0,"total":2609.0},"2 παιδιά":{"base":2219.0,"duty":320.0,"child":120.0,"total":2659.0},"3 παιδιά":{"base":2219.0,"duty":320.0,"child":170.0,"total":2709.0},"4 παιδιά":{"base":2219.0,"duty":320.0,"child":220.0,"total":2759.0}},"18 (ΑΡΧΙΦΥΛΑΚΑΣ)":{"Άγαμος":{"base":2294.0,"duty":190.0,"child":0.0,"total":2484.0},"Έγγαμος χωρίς παιδιά":{"base":2294.0,"duty":260.0,"child":0.0,"total":2554.0},"1 παιδί":{"base":2294.0,"duty":320.0,"child":70.0,"total":2684.0},"2 παιδιά":{"base":2294.0,"duty":320.0,"child":120.0,"total":2734.0},"3 παιδιά":{"base":2294.0,"duty":320.0,"child":170.0,"total":2784.0},"4 παιδιά":{"base":2294.0,"duty":320.0,"child":220.0,"total":2834.0}},"19 (ΑΡΧΙΦΥΛΑΚΑΣ)":{"Άγαμος":{"base":2339.0,"duty":190.0,"child":0.0,"total":2529.0},"Έγγαμος χωρίς παιδιά":{"base":2339.0,"duty":260.0,"child":0.0,"total":2599.0},"1 παιδί":{"base":2339.0,"duty":320.0,"child":70.0,"total":2729.0},"2 παιδιά":{"base":2339.0,"duty":320.0,"child":120.0,"total":2779.0},"3 παιδιά":{"base":2339.0,"duty":320.0,"child":170.0,"total":2829.0},"4 παιδιά":{"base":2339.0,"duty":320.0,"child":220.0,"total":2879.0}},"20 (ΑΡΧΙΦΥΛΑΚΑΣ)":{"Άγαμος":{"base":2385.0,"duty":190.0,"child":0.0,"total":2575.0},"Έγγαμος χωρίς παιδιά":{"base":2385.0,"duty":260.0,"child":0.0,"total":2645.0},"1 παιδί":{"base":2385.0,"duty":320.0,"child":70.0,"total":2775.0},"2 παιδιά":{"base":2385.0,"duty":320.0,"child":120.0,"total":2825.0},"3 παιδιά":{"base":2385.0,"duty":320.0,"child":170.0,"total":2875.0},"4 παιδιά":{"base":2385.0,"duty":320.0,"child":220.0,"total":2925.0}}}};
@@ -1095,6 +1096,8 @@ if ($('slipFiveNet')) $('slipFiveNet').textContent = fmt(fiveNet);
 const extrasNet = nightNet + fiveNet;
 if ($('slipExtrasNet')) $('slipExtrasNet').textContent = fmt(extrasNet);
 if ($('slipNet')) $('slipNet').textContent = fmt((regular + bonus - regularDeds) + extrasNet);
+// v61: τιμές για την καρτέλα «Εκκαθάριση Φόρου» (μόνο ανάγνωση).
+window.__yefLast = {calc, regular, bonus, bonusIns, monthlyTaxable, regTax: taxInfo.finalTax / 12, bonusTax, dependents};
 
 
 
@@ -1432,6 +1435,58 @@ if ($('slipNet')) $('slipNet').textContent = fmt((regular + bonus - regularDeds)
     $('fiveDaysCount').value = paidFivesCount();
     compute();
   }
+
+  // v61 — Καρτέλα «Εκκαθάριση Φόρου»: ανάγνωση της υπάρχουσας μηχανής χωρίς αλλαγή ρυθμίσεων.
+  // Ορίζει προσωρινά ημερομηνία/τέκνα, διαβάζει το αποτέλεσμα και επαναφέρει πεδία, οθόνη και αποθήκευση.
+  window.yefPayrollProbe = function(isoDate, kidsVal, depVal){
+    const ids = ['calcDate','kids','dependents','fiveDaysCount','nightCount'];
+    const old = {};
+    ids.forEach(i => { const e = $(i); if (e) old[i] = e.value; });
+    let snap = null; try { snap = localStorage.getItem(LS); } catch(e){}
+    let out = null;
+    try {
+      $('calcDate').value = isoDate;
+      if (kidsVal != null) $('kids').value = String(kidsVal);
+      if (depVal != null && $('dependents')) $('dependents').value = String(depVal);
+      $('fiveDaysCount').value = '0';
+      $('nightCount').value = '0';
+      compute();
+      out = Object.assign({}, window.__yefLast);
+    } finally {
+      ids.forEach(i => { const e = $(i); if (e && (i in old)) e.value = old[i]; });
+      compute();
+      try { if (snap === null) localStorage.removeItem(LS); else localStorage.setItem(LS, snap); } catch(e){}
+    }
+    return out;
+  };
+  window.yefCalendarMonth = function(y, m){
+    const n = $('sumNights'), f = $('sumFivedays');
+    const keep = [n.textContent, n.dataset.paid, f.textContent, f.dataset.paid];
+    const sy = calYear, sm = calMonth;
+    let res = null;
+    try {
+      calYear = y; calMonth = m;
+      updateCountsFromCalendar();
+      res = {paidNights: Number(n.dataset.paid || 0), paidFives: Number(f.dataset.paid || 0)};
+    } finally {
+      calYear = sy; calMonth = sm;
+      n.textContent = keep[0]; f.textContent = keep[2];
+      if (keep[1] === undefined) delete n.dataset.paid; else n.dataset.paid = keep[1];
+      if (keep[3] === undefined) delete f.dataset.paid; else f.dataset.paid = keep[3];
+    }
+    const dim = new Date(y, m, 0).getDate();
+    let filled = 0;
+    for (let d = 1; d <= dim; d++) if (shifts[iso(y, m, d)]) filled++;
+    res.filled = filled; res.days = dim;
+    res.nightRate = Number($('nightRate').value || NIGHT_SHIFT_RATE);
+    res.fiveRate = Number($('fiveDaysRate').value || 46);
+    return res;
+  };
+  window.yefAnnualTax = function(annualTaxable, kids, isoDate){
+    const e = $('calcDate'), keep = e.value;
+    try { e.value = isoDate; return progressiveTax(annualTaxable, kids); }
+    finally { e.value = keep; }
+  };
 
   document.addEventListener('DOMContentLoaded', init);
 })();
@@ -2447,6 +2502,436 @@ document.addEventListener('DOMContentLoaded',()=>{
  const grid=$('calGrid');if(grid){let scheduled=false;new MutationObserver(mutations=>{if(!mutations.some(m=>Array.from(m.addedNodes).some(n=>n.nodeType===1&&n.classList?.contains('day'))))return;if(!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;calc();refreshMay();});}}).observe(grid,{childList:true});}
  $('prevMonth')?.addEventListener('click',()=>setTimeout(()=>{refreshMay();calc()},0));$('nextMonth')?.addEventListener('click',()=>setTimeout(()=>{refreshMay();calc()},0));refreshMay();calc();
 });
+})();
+</script>
+<style id="tax-v61-css">
+/* v61: καρτέλα «Εκκαθάριση Φόρου». Τέσσερα κουμπιά καρτελών σε 2×2. */
+.calc-tabs #tabEfapax{grid-column:auto;justify-self:stretch;width:auto}
+#taxView{color:#172132}
+#taxView .panel{background:#f8fbff;color:#172132;border:1px solid #bfd1e8;border-radius:18px;padding:16px 16px;margin-bottom:14px}
+#taxView .tx-hero{text-align:center}
+#taxView .tx-yearbar{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
+#taxView .tx-yearbar button{border:2px solid #c9d6e6;background:#fff;border-radius:12px;padding:6px 14px;font-weight:900;font-size:18px;color:#172132}
+#taxView .tx-year{font-size:22px;font-weight:900;min-width:70px}
+#taxView .tx-eyebrow{font-size:14px;font-weight:800;color:#475569}
+#taxView .tx-amount{font-size:32px;font-weight:900;margin:8px 0 4px}
+#taxView .tx-amount.pay{color:#b91c1c}
+#taxView .tx-amount.refund{color:#047857}
+#taxView .tx-sub{font-size:13px;color:#475569}
+#taxView details{border-top:1px solid #dbe5f1;padding-top:10px;margin-top:10px}
+#taxView details:first-of-type{border-top:0;margin-top:0;padding-top:0}
+#taxView summary{font-weight:900;font-size:16px;cursor:pointer;padding:4px 0}
+#taxView .tx-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #e5ecf5;font-size:14px}
+#taxView .tx-row b{white-space:nowrap}
+#taxView .tx-row.total{font-weight:900;font-size:15px;border-bottom:0}
+#taxView .tx-muted{color:#64748b;font-size:12px}
+#taxView .tx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#taxView .tx-grid .wide{grid-column:1 / 3}
+#taxView .field{margin:0}
+#taxView .tx-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#taxView .tx-btn{border:2px solid #c9d6e6;background:#fff;border-radius:14px;padding:10px 12px;font-weight:900;color:#172132}
+#taxView .tx-btn.primary{background:#dbeafe;border-color:#93b4e0}
+#taxView .tx-item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #e5ecf5;font-size:14px}
+#taxView .tx-item .del{border:0;background:transparent;color:#b91c1c;font-weight:900;font-size:18px;padding:0 6px}
+#taxView .tx-msg{font-size:13px;margin-top:8px;color:#b91c1c;min-height:1em}
+@media(max-width:700px){#taxView .tx-grid{grid-template-columns:1fr}#taxView .tx-grid .wide{grid-column:auto}}
+@media print{#taxView{display:none!important}}
+</style>
+<script id="tax-v61-js">
+/* v61 — Εκκαθάριση φόρου εισοδήματος (μισθωτές υπηρεσίες).
+   Δεδομένα μόνο τοπικά: localStorage «yefkk_tax_v1». Δεν γράφει σε κανένα άλλο κλειδί.
+   Κανόνες ανά φορολογικό έτος:
+   - 2022–2025: ΚΦΕ άρθ.15 (9/22/28/36/44%), άρθ.16 (1 τέκνο: 810 € έως 2023, 900 € από 2024).
+   - 2026+: η συνάρτηση φόρου της εφαρμογής (ν.5246/2025) μέσω yefAnnualTax.
+   - Ειδική εισφορά αλληλεγγύης έως 2022 (βάση: μισθωτή εργασία).
+   Επαλήθευση: πράξεις ΑΑΔΕ 2022–2025 του χρήστη. */
+(function(){'use strict';
+const KEY = 'yefkk_tax_v1';
+const MONTHS = ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+const KINDS = {regular:'Τακτικές αποδοχές', bonus:'Επίδομα εορτών', extra:'Νυχτερινά / πενθήμερα / υπερωρίες', retro:'Αναδρομικά', other:'Λοιπά'};
+const pad = n => String(n).padStart(2, '0');
+const r2 = x => Math.round((Number(x) + (x >= 0 ? 1e-9 : -1e-9)) * 100) / 100;
+const fmt = x => (Number(x) || 0).toLocaleString('el-GR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const num = v => {
+  if (v === null || v === undefined || v === '') return 0;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  let t = String(v).trim().replace(/\s|€/g, '');
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  const n = Number(t);
+  return isFinite(n) ? n : 0;
+};
+const has = v => v !== null && v !== undefined && String(v).trim() !== '';
+const ym = (y, m) => y + '-' + pad(m);
+const ymIndex = s => { const [y, m] = String(s).split('-').map(Number); return y * 12 + (m - 1); };
+const ymFromIndex = i => ym(Math.floor(i / 12), (i % 12) + 1);
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+
+/* ---------- αποθήκευση ---------- */
+function blank(){ return {v:1, payments:[], years:{}, settings:{extraLag:2, childEnd:''}}; }
+function sane(s){
+  if (!s || s.v !== 1 || !Array.isArray(s.payments) || typeof s.years !== 'object' || s.years === null) return null;
+  const out = blank();
+  out.settings = Object.assign(out.settings, (s.settings && typeof s.settings === 'object') ? s.settings : {});
+  out.settings.extraLag = Math.max(0, Math.min(3, Math.round(num(out.settings.extraLag))));
+  out.settings.childEnd = /^\d{4}-\d{2}-\d{2}$/.test(out.settings.childEnd || '') ? out.settings.childEnd : '';
+  for (const p of s.payments.slice(0, 2000)){
+    if (!p || typeof p !== 'object' || !KINDS[p.kind]) continue;
+    out.payments.push({
+      id: String(p.id || Math.random().toString(36).slice(2)), kind: p.kind,
+      label: String(p.label || '').slice(0, 120),
+      periodFrom: /^\d{4}-\d{2}$/.test(p.periodFrom || '') ? p.periodFrom : '',
+      periodTo: /^\d{4}-\d{2}$/.test(p.periodTo || '') ? p.periodTo : '',
+      payDate: /^\d{4}-\d{2}-\d{2}$/.test(p.payDate || '') ? p.payDate : '',
+      taxYear: Math.round(num(p.taxYear)) || 0,
+      gross: has(p.gross) ? r2(num(p.gross)) : null,
+      taxable: r2(num(p.taxable)), withheld: r2(num(p.withheld)),
+      fromNet: !!p.fromNet, note: String(p.note || '').slice(0, 200)
+    });
+  }
+  for (const [y, d] of Object.entries(s.years)){
+    if (!/^\d{4}$/.test(y) || !d || typeof d !== 'object') continue;
+    const o = {};
+    ['kids','c301','c315','interest','interestTax','par7','solWithheld','act'].forEach(k => { if (has(d[k])) o[k] = num(d[k]); });
+    out.years[y] = o;
+  }
+  return out;
+}
+function load(){ try { return sane(JSON.parse(localStorage.getItem(KEY) || 'null')) || blank(); } catch(e){ return blank(); } }
+let st = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){ alert('Δεν ήταν δυνατή η αποθήκευση.'); } }
+const yearData = Y => (st.years[Y] = st.years[Y] || {});
+
+/* ---------- κανόνες φόρου ---------- */
+function scaleOld(t){
+  const b = [[10000,.09],[20000,.22],[30000,.28],[40000,.36],[Infinity,.44]];
+  let p = 0, x = 0;
+  for (const [u, r] of b){ if (t > p) x += (Math.min(t, u) - p) * r; p = u; }
+  return x;
+}
+function creditOld(t, k, Y){
+  let base;
+  if (Y <= 2023) base = [777, 810, 900, 1120][k] ?? (1120 + (k - 3) * 220);
+  else base = [777, 900, 1120, 1340, 1580][k] ?? (1780 + (k - 5) * 220);
+  if (t > 12000 && !(Y >= 2024 && k >= 5)) base = Math.max(0, base - (t - 12000) * 0.02);
+  return base;
+}
+function solidarity(t){
+  const b = [[12000,0],[20000,.022],[30000,.05],[40000,.065],[65000,.075],[220000,.09],[Infinity,.10]];
+  let p = 0, x = 0;
+  for (const [u, r] of b){ if (t > p) x += (Math.min(t, u) - p) * r; p = u; }
+  return x;
+}
+function wageTax(Y, scaleBase, creditBase, kids){
+  if (Y <= 2025) return {scale: scaleOld(scaleBase), credit: creditOld(creditBase, kids, Y)};
+  const iso = Y + '-12-31';
+  return {scale: window.yefAnnualTax(scaleBase, kids, iso).taxBeforeCredit, credit: window.yefAnnualTax(creditBase, kids, iso).credit};
+}
+
+/* ---------- πρόβλεψη ---------- */
+const hireISO = () => (document.getElementById('hireDate') || {}).value || '';
+function appKids(){ return Number((document.getElementById('kids') || {}).value || 0); }
+function appDeps(){ return Number((document.getElementById('dependents') || {}).value || 0); }
+function defaultKids(Y){
+  for (let y = Y; y >= Y - 10; y--) if (st.years[y] && has(st.years[y].kids)) return st.years[y].kids;
+  return appDeps();
+}
+const covers = (p, idx) => has(p.periodFrom) && ymIndex(p.periodFrom) <= idx && idx <= ymIndex(p.periodTo || p.periodFrom);
+const monthsCovered = p => has(p.periodFrom) ? Math.max(1, ymIndex(p.periodTo || p.periodFrom) - ymIndex(p.periodFrom) + 1) : 0;
+function payTaxYear(p){ return p.taxYear || Number((p.kind === 'regular' || p.kind === 'bonus') && has(p.periodFrom) ? p.periodFrom.slice(0, 4) : String(p.payDate).slice(0, 4)) || 0; }
+
+const probeCache = new Map();
+function probe(iso){
+  const ce = st.settings.childEnd;
+  const after = ce && iso > ce;
+  const k = after ? 0 : null, d = after ? 0 : null;
+  const key = iso + '|' + k + '|' + [hireISO(), appKids(), appDeps(), (document.getElementById('birthDate') || {}).value, (document.getElementById('preServiceMonths') || {}).value, (document.getElementById('borderYes') || {}).value, (document.getElementById('fiveYearsOn') || {}).value, (document.getElementById('otherFixed') || {}).value].join('|');
+  if (!probeCache.has(key)) probeCache.set(key, window.yefPayrollProbe ? window.yefPayrollProbe(iso, k, d) : null);
+  return probeCache.get(key);
+}
+const calCache = new Map();
+function calMonth(idx){
+  if (!calCache.has(idx)){ const y = Math.floor(idx / 12), m = idx % 12 + 1; calCache.set(idx, window.yefCalendarMonth ? window.yefCalendarMonth(y, m) : null); }
+  return calCache.get(idx);
+}
+function extraEstimate(idx){
+  const hire = hireISO();
+  if (hire && ymIndex(hire.slice(0, 7)) > idx) return {taxable:0, withheld:0, status:'none'};
+  if (idx >= ymIndex('2027-01')){
+    const own = calMonth(idx);
+    const value = c => (c.paidNights * c.nightRate + c.paidFives * c.fiveRate) * 0.96;
+    if (own && own.filled >= own.days) { const t = r2(value(own)); return {taxable:t, withheld:r2(t * .2), status:'calendar'}; }
+    const vals = [];
+    for (let j = Math.max(ymIndex('2027-01'), idx - 12); j <= idx + 12; j++){ const c = calMonth(j); if (c && c.filled >= c.days) vals.push(value(c)); }
+    if (vals.length){ const t = r2(vals.reduce((a, b) => a + b, 0) / vals.length); return {taxable:t, withheld:r2(t * .2), status:'average'}; }
+    return {taxable:0, withheld:0, status:'none'};
+  }
+  let sum = 0, months = 0;
+  for (const p of st.payments){
+    if (p.kind !== 'extra' || !has(p.periodFrom)) continue;
+    const y = Number(p.periodFrom.slice(0, 4));
+    if (y !== Math.floor(idx / 12) && y !== Math.floor(idx / 12) - 1) continue;
+    sum += p.taxable; months += monthsCovered(p);
+  }
+  if (!months) return {taxable:0, withheld:0, status:'none'};
+  const t = r2(sum / months);
+  return {taxable:t, withheld:r2(t * .2), status:'average'};
+}
+function projection(Y){
+  const hire = hireISO();
+  const pays = st.payments.filter(p => payTaxYear(p) === Y);
+  const rows = [];
+  let taxable = 0, withheld = 0, actual = 0, est = 0, missing = 0;
+  for (let m = 1; m <= 12; m++){
+    const idx = ymIndex(ym(Y, m));
+    const mine = pays.filter(p => p.kind === 'regular' && covers(p, idx));
+    if (mine.length){
+      const t = mine.reduce((a, p) => a + p.taxable / monthsCovered(p), 0), w = mine.reduce((a, p) => a + p.withheld / monthsCovered(p), 0);
+      taxable += t; withheld += w; actual++;
+      rows.push({m, status:'actual', taxable:t, withheld:w});
+    } else if (Y >= 2027 && !(hire && ym(Y, m) < hire.slice(0, 7))){
+      const r = probe(ym(Y, m) + '-15');
+      const t = r ? r.monthlyTaxable : 0, w = r ? r.regTax : 0;
+      taxable += t; withheld += w; est++;
+      rows.push({m, status:'estimate', taxable:t, withheld:w});
+    } else { missing++; rows.push({m, status:'none', taxable:0, withheld:0}); }
+  }
+  // Επίδομα εορτών (2027+): εκτίμηση μόνο αν δεν έχει καταχωριστεί.
+  let bonus = null;
+  const bonusPays = pays.filter(p => p.kind === 'bonus');
+  if (bonusPays.length){ bonus = {status:'actual', taxable:bonusPays.reduce((a, p) => a + p.taxable, 0), withheld:bonusPays.reduce((a, p) => a + p.withheld, 0)}; }
+  else if (Y >= 2027){ const r = probe(Y + '-12-20'); if (r && r.bonus > 0) bonus = {status:'estimate', taxable:r.bonus - r.bonusIns, withheld:r.bonusTax}; }
+  if (bonus){ taxable += bonus.taxable; withheld += bonus.withheld; }
+  // Πρόσθετες αμοιβές: καταχωρισμένες + εκτίμηση για περιόδους που αναμένεται να πληρωθούν μέσα στο έτος.
+  const extraPays = pays.filter(p => p.kind === 'extra');
+  let extraT = 0, extraW = 0;
+  extraPays.forEach(p => { extraT += p.taxable; extraW += p.withheld; });
+  const lag = st.settings.extraLag;
+  const extraEst = [];
+  for (let m = 1; m <= 12; m++){
+    const idx = ymIndex(ym(Y, m)) - lag;
+    if (st.payments.some(p => p.kind === 'extra' && covers(p, idx))) continue;
+    const e = extraEstimate(idx);
+    extraEst.push(Object.assign({period: ymFromIndex(idx)}, e));
+    extraT += e.taxable; extraW += e.withheld;
+  }
+  taxable += extraT; withheld += extraW;
+  const others = pays.filter(p => p.kind === 'retro' || p.kind === 'other');
+  others.forEach(p => { taxable += p.taxable; withheld += p.withheld; });
+  return {taxable:r2(taxable), withheld:r2(withheld), rows, actual, est, missing, bonus, extraPays, extraEst, extraT:r2(extraT), extraW:r2(extraW), others};
+}
+function yearResult(Y){
+  const yd = st.years[Y] || {};
+  const kids = Math.max(0, Math.min(6, Math.round(has(yd.kids) ? yd.kids : defaultKids(Y))));
+  const fromCert = has(yd.c301);
+  const proj = projection(Y);
+  const wages = fromCert ? num(yd.c301) : proj.taxable;
+  const withheld = fromCert ? num(yd.c315) : proj.withheld;
+  const par7 = num(yd.par7), interest = num(yd.interest), intWithheld = num(yd.interestTax);
+  const scaleBase = Math.max(0, wages - par7);
+  const wt = wageTax(Y, scaleBase, wages, kids);
+  const scale = r2(wt.scale + interest * 0.15);
+  const credit = r2(Math.min(wt.credit, wt.scale));
+  const due = r2(scale - credit);
+  const sol = Y <= 2022 ? r2(solidarity(wages)) : 0;
+  const solW = Y <= 2022 ? num(yd.solWithheld) : 0;
+  const result = r2(due - withheld - intWithheld + sol - solW);
+  return {Y, kids, fromCert, proj, wages:r2(wages), withheld:r2(withheld), par7, interest, intWithheld, scale, credit, due, sol, solW, result, act: has(yd.act) ? num(yd.act) : null};
+}
+window.yefTaxYear = function(Y){ st = load(); probeCache.clear(); calCache.clear(); return yearResult(Number(Y)); };
+
+/* ---------- οθόνη ---------- */
+const el = (tag, props, ...kids) => {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)){
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => { if (c !== null && c !== undefined) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+};
+const row = (label, value, cls) => el('div', {class:'tx-row' + (cls ? ' ' + cls : '')}, el('span', {text:label}), el('b', {text:value}));
+const field = (label, input) => el('div', {class:'field'}, el('label', {text:label}), input);
+let curYear = null;
+const openState = {};
+
+function render(){
+  const view = document.getElementById('taxView');
+  if (!view) return;
+  st = load(); probeCache.clear(); calCache.clear();
+  if (!curYear){ const t = new Date(); curYear = t.getMonth() < 6 ? t.getFullYear() - 1 : t.getFullYear(); }
+  view.querySelectorAll('details[data-k]').forEach(d => { openState[d.dataset.k] = d.open; });
+  const R = yearResult(curYear);
+  const yd = yearData(curYear);
+  view.textContent = '';
+
+  // Κεντρικό αποτέλεσμα
+  const word = R.result > 0.004 ? 'Πληρωμή' : (R.result < -0.004 ? 'Επιστροφή' : 'Μηδενικό');
+  const hero = el('section', {class:'panel tx-hero'},
+    el('div', {class:'tx-yearbar'},
+      el('button', {type:'button', 'aria-label':'Προηγούμενο έτος', onclick:() => { curYear--; render(); }}, '‹'),
+      el('div', {class:'tx-year', text:String(curYear)}),
+      el('button', {type:'button', 'aria-label':'Επόμενο έτος', onclick:() => { curYear++; render(); }}, '›')),
+    el('div', {class:'tx-eyebrow', text:'Εκτίμηση φόρου ' + curYear + ' · δήλωση ' + (curYear + 1)}),
+    el('div', {class:'tx-amount ' + (R.result > 0.004 ? 'pay' : (R.result < -0.004 ? 'refund' : '')), text: word === 'Μηδενικό' ? 'Μηδενικό' : word + ' ' + fmt(Math.abs(R.result)) + ' €'}),
+    el('div', {class:'tx-sub', text: R.fromCert ? 'Από βεβαίωση αποδοχών' : ('Πραγματικά: ' + R.proj.actual + ' μήνες · Εκτίμηση: ' + R.proj.est + ' μήνες' + (R.proj.missing ? ' · Χωρίς στοιχεία: ' + R.proj.missing : ''))}));
+  view.appendChild(hero);
+
+  const panel = el('section', {class:'panel'});
+  const det = (k, title, ...body) => { const d = el('details', {'data-k':k}, el('summary', {text:title}), ...body); if (openState[k]) d.open = true; return d; };
+
+  // Ανάλυση
+  const an = [
+    row('Εισόδημα μισθωτών' + (R.fromCert ? ' (βεβαίωση)' : ''), fmt(R.wages) + ' €'),
+    R.par7 ? row('Έκπτωση ηλεκτρονικών πληρωμών (άρθ. 15 παρ. 7)', '−' + fmt(R.par7) + ' €') : null,
+    R.interest ? row('Τόκοι', fmt(R.interest) + ' €') : null,
+    row('Φόρος κλίμακας', fmt(R.scale) + ' €'),
+    row('Μείωση φόρου (' + R.kids + (R.kids === 1 ? ' τέκνο' : ' τέκνα') + ')', '−' + fmt(R.credit) + ' €'),
+    row('Φόρος που αναλογεί', fmt(R.due) + ' €'),
+    row('Φόρος που παρακρατήθηκε', '−' + fmt(R.withheld + R.intWithheld) + ' €'),
+    R.sol ? row('Ειδική εισφορά αλληλεγγύης', fmt(R.sol - R.solW) + ' €') : null,
+    row(word === 'Επιστροφή' ? 'Επιστροφή' : 'Υπόλοιπο', fmt(Math.abs(R.result)) + ' €', 'total'),
+    R.act !== null ? row('Πράξη ΑΑΔΕ', fmt(R.act) + ' €') : null
+  ];
+  panel.appendChild(det('an', 'Ανάλυση', an));
+
+  // Μήνες
+  if (!R.fromCert){
+    const ml = [];
+    R.proj.rows.forEach(r => ml.push(row(MONTHS[r.m - 1] + (r.status === 'estimate' ? ' · εκτίμηση' : r.status === 'none' ? ' · χωρίς στοιχεία' : ''), fmt(r.taxable) + ' / ' + fmt(r.withheld))));
+    if (R.proj.bonus) ml.push(row('Επίδομα εορτών' + (R.proj.bonus.status === 'estimate' ? ' · εκτίμηση' : ''), fmt(R.proj.bonus.taxable) + ' / ' + fmt(R.proj.bonus.withheld)));
+    R.proj.extraPays.forEach(p => ml.push(row((p.label || KINDS.extra) + (p.fromNet ? ' · από καθαρό' : ''), fmt(p.taxable) + ' / ' + fmt(p.withheld))));
+    R.proj.extraEst.forEach(e => ml.push(row('Πρόσθετες ' + MONTHS[Number(e.period.slice(5)) - 1].slice(0, 3) + ' ' + e.period.slice(0, 4) + (e.status === 'none' ? ' · χωρίς στοιχεία' : ' · εκτίμηση'), fmt(e.taxable) + ' / ' + fmt(e.withheld))));
+    R.proj.others.forEach(p => ml.push(row((p.label || KINDS[p.kind]) + (p.fromNet ? ' · από καθαρό' : ''), fmt(p.taxable) + ' / ' + fmt(p.withheld))));
+    panel.appendChild(det('mo', 'Μήνες και πληρωμές (φορολογητέο / φόρος)', el('div', {class:'tx-muted', text:'Ποσά σε €.'}), ml));
+  }
+
+  // Πληρωμές
+  const list = st.payments.filter(p => payTaxYear(p) === curYear).sort((a, b) => (a.payDate || '').localeCompare(b.payDate || ''));
+  const items = list.map(p => el('div', {class:'tx-item'},
+    el('div', null,
+      el('div', {text:(p.label || KINDS[p.kind])}),
+      el('div', {class:'tx-muted', text:[p.periodFrom ? ('Περίοδος ' + p.periodFrom + (p.periodTo && p.periodTo !== p.periodFrom ? ' – ' + p.periodTo : '')) : '', p.payDate ? ('Πληρωμή ' + p.payDate.split('-').reverse().join('/')) : '', 'Φορολογητέο ' + fmt(p.taxable) + ' €', 'Φόρος ' + fmt(p.withheld) + ' €'].filter(Boolean).join(' · ')})),
+    el('button', {type:'button', class:'del', 'aria-label':'Διαγραφή', onclick:() => { if (confirm('Διαγραφή της εγγραφής;')){ st.payments = st.payments.filter(x => x.id !== p.id); save(); render(); } }}, '×')));
+  panel.appendChild(det('pa', 'Καταχωρισμένες πληρωμές ' + curYear + ' (' + list.length + ')', items.length ? items : el('div', {class:'tx-muted', text:'Καμία καταχώριση.'})));
+
+  // Νέα πληρωμή
+  const inp = (type, extra) => el('input', Object.assign({type}, extra || {}));
+  const fKind = el('select', null, ...Object.entries(KINDS).map(([k, v]) => el('option', {value:k, text:v})));
+  const fLabel = inp('text', {maxlength:'120'});
+  const fFrom = inp('month'), fTo = inp('month'), fPay = inp('date');
+  const fYear = inp('number', {step:'1', placeholder:'αυτόματα'});
+  const fGross = inp('text', {inputmode:'decimal'}), fIns = inp('text', {inputmode:'decimal'}), fTax = inp('text', {inputmode:'decimal'}), fNet = inp('text', {inputmode:'decimal'});
+  const msg = el('div', {class:'tx-msg'});
+  const add = () => {
+    msg.textContent = '';
+    const kind = fKind.value;
+    const p = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), kind, label: fLabel.value.trim(), periodFrom: fFrom.value, periodTo: fTo.value || fFrom.value, payDate: fPay.value, taxYear: Math.round(num(fYear.value)) || 0, gross: null, taxable: 0, withheld: 0, fromNet: false, note: ''};
+    if (has(fGross.value)){
+      p.gross = r2(num(fGross.value)); p.taxable = r2(p.gross - num(fIns.value)); p.withheld = r2(num(fTax.value));
+      if (!has(fTax.value)) { msg.textContent = 'Συμπληρώστε τον φόρο που παρακρατήθηκε.'; return; }
+    } else if (has(fNet.value)){
+      if (kind === 'regular' || kind === 'bonus'){ msg.textContent = 'Για τακτικές αποδοχές χρειάζονται μικτά, κρατήσεις και φόρος.'; return; }
+      const net = num(fNet.value);
+      p.taxable = r2(net / 0.8); p.withheld = r2(p.taxable - net); p.fromNet = true;
+    } else { msg.textContent = 'Συμπληρώστε μικτά ή καθαρό ποσό.'; return; }
+    if (p.taxable <= 0){ msg.textContent = 'Το φορολογητέο ποσό πρέπει να είναι θετικό.'; return; }
+    if (!has(p.periodFrom) && (kind === 'regular' || kind === 'bonus' || kind === 'extra')){ msg.textContent = 'Συμπληρώστε την περίοδο.'; return; }
+    if (has(p.periodFrom) && ymIndex(p.periodTo) < ymIndex(p.periodFrom)){ msg.textContent = 'Η περίοδος «έως» είναι πριν από το «από».'; return; }
+    if (!has(p.payDate) && kind !== 'regular'){ msg.textContent = 'Συμπληρώστε την ημερομηνία πληρωμής.'; return; }
+    const fp = x => [x.kind, x.periodFrom, x.periodTo, x.taxable.toFixed(2), x.withheld.toFixed(2)].join('|');
+    if (st.payments.some(x => fp(x) === fp(p)) && !confirm('Υπάρχει ήδη ίδια εγγραφή. Να προστεθεί ξανά;')) return;
+    if (kind !== 'retro' && kind !== 'other' && has(p.periodFrom) && st.payments.some(x => x.kind === kind && has(x.periodFrom) && !(ymIndex(x.periodTo || x.periodFrom) < ymIndex(p.periodFrom) || ymIndex(p.periodTo) < ymIndex(x.periodFrom))) && !confirm('Η περίοδος επικαλύπτεται με άλλη εγγραφή ίδιου είδους. Να προστεθεί;')) return;
+    if (!p.taxYear) p.taxYear = payTaxYear(Object.assign({}, p, {taxYear:0}));
+    st.payments.push(p); save(); openState.pa = true; render();
+  };
+  panel.appendChild(det('ne', 'Νέα πληρωμή',
+    el('div', {class:'tx-grid'},
+      el('div', {class:'wide'}, field('Είδος', fKind)),
+      el('div', {class:'wide'}, field('Περιγραφή (προαιρετικά)', fLabel)),
+      field('Περίοδος από', fFrom), field('Περίοδος έως', fTo),
+      field('Ημερομηνία πληρωμής', fPay), field('Φορολογικό έτος', fYear),
+      field('Μικτά (€)', fGross), field('Ασφαλιστικές κρατήσεις (€)', fIns),
+      field('Φόρος που παρακρατήθηκε (€)', fTax), field('ή μόνο Καθαρό (€)', fNet)),
+    el('div', {class:'tx-btns'}, el('button', {type:'button', class:'tx-btn primary', onclick:add}, 'Προσθήκη')), msg));
+
+  // Στοιχεία έτους
+  const bind = (k, input) => { if (has(yd[k])) input.value = String(yd[k]).replace('.', ','); input.addEventListener('change', () => { const v = input.value; if (has(v)) yd[k] = num(v); else delete yd[k]; save(); render(); }); return input; };
+  const fKids = el('select', null, ...[0,1,2,3,4,5,6].map(k => el('option', {value:String(k), text: k === 6 ? '6+' : String(k)})));
+  fKids.value = String(R.kids);
+  fKids.addEventListener('change', () => { yd.kids = Number(fKids.value); save(); render(); });
+  const fLag = el('select', null, ...[0,1,2,3].map(k => el('option', {value:String(k), text: k === 0 ? 'Τον ίδιο μήνα' : k + (k === 1 ? ' μήνα μετά' : ' μήνες μετά')})));
+  fLag.value = String(st.settings.extraLag);
+  fLag.addEventListener('change', () => { st.settings.extraLag = Number(fLag.value); save(); render(); });
+  const fChild = inp('date'); fChild.value = st.settings.childEnd || '';
+  fChild.addEventListener('change', () => { st.settings.childEnd = fChild.value || ''; save(); render(); });
+  panel.appendChild(det('yd', 'Στοιχεία έτους ' + curYear,
+    el('div', {class:'tx-grid'},
+      field('Εξαρτώμενα τέκνα στη δήλωση', fKids),
+      field('Βεβαίωση: εισόδημα (κωδ. 301)', bind('c301', inp('text', {inputmode:'decimal'}))),
+      field('Βεβαίωση: φόρος (κωδ. 315)', bind('c315', inp('text', {inputmode:'decimal'}))),
+      field('Τόκοι (κωδ. 667)', bind('interest', inp('text', {inputmode:'decimal'}))),
+      field('Φόρος τόκων που παρακρατήθηκε', bind('interestTax', inp('text', {inputmode:'decimal'}))),
+      field('Έκπτωση άρθ. 15 παρ. 7 (από την πράξη)', bind('par7', inp('text', {inputmode:'decimal'}))),
+      curYear <= 2022 ? field('Εισφορά αλληλεγγύης που παρακρατήθηκε', bind('solWithheld', inp('text', {inputmode:'decimal'}))) : null,
+      field('Πράξη ΑΑΔΕ: τελικό ποσό', bind('act', inp('text', {inputmode:'decimal'}))),
+      field('Πληρωμή πρόσθετων αμοιβών', fLag),
+      field('Λήξη τέκνου στη μισθοδοσία', fChild))));
+
+  // Αντίγραφο ασφαλείας
+  const fileIn = inp('file', {accept:'application/json,.json'});
+  fileIn.style.display = 'none';
+  fileIn.addEventListener('change', async () => {
+    const f = fileIn.files && fileIn.files[0]; fileIn.value = '';
+    if (!f) return;
+    if (f.size > 1024 * 1024){ alert('Το αρχείο είναι πολύ μεγάλο.'); return; }
+    try {
+      const obj = JSON.parse(await f.text());
+      if (!obj || obj.app !== 'yefkk-tax' || obj.schema !== 1) throw new Error('μορφή');
+      if (obj.sha256 && window.crypto && crypto.subtle){
+        const h = await sha256(JSON.stringify(obj.data));
+        if (h !== obj.sha256) throw new Error('ακεραιότητα');
+      }
+      const data = sane(obj.data);
+      if (!data) throw new Error('μορφή');
+      if (!confirm('Να αντικατασταθούν τα στοιχεία της καρτέλας φόρου με αυτά του αρχείου (' + data.payments.length + ' πληρωμές);')) return;
+      st = data; save(); render();
+    } catch(e){ alert('Το αρχείο δεν είναι έγκυρο αντίγραφο της καρτέλας φόρου.'); }
+  });
+  const exportData = async () => {
+    const data = load();
+    const obj = {app:'yefkk-tax', schema:1, exported: new Date().toISOString(), data, sha256: (window.crypto && crypto.subtle) ? await sha256(JSON.stringify(data)) : ''};
+    const blob = new Blob([JSON.stringify(obj, null, 1)], {type:'application/json'});
+    const a = el('a', {href: URL.createObjectURL(blob), download: 'yefkk_forologia_' + todayISO() + '.json'});
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+  panel.appendChild(det('bk', 'Αντίγραφο ασφαλείας',
+    el('div', {class:'tx-btns'},
+      el('button', {type:'button', class:'tx-btn', onclick:exportData}, 'Εξαγωγή'),
+      el('button', {type:'button', class:'tx-btn', onclick:() => fileIn.click()}, 'Εισαγωγή')), fileIn));
+  view.appendChild(panel);
+}
+async function sha256(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+window.yefTaxRender = render;
+
+/* ---------- καρτέλα ---------- */
+function setup(){
+  const tab = document.getElementById('tabTax'), view = document.getElementById('taxView');
+  if (!tab || !view) return;
+  const others = ['tabSalary', 'tabPension', 'tabEfapax'];
+  tab.addEventListener('click', () => {
+    ['salaryView', 'pensionView', 'efapaxView'].forEach(id => { const v = document.getElementById(id); if (v) v.style.display = 'none'; });
+    others.forEach(id => { const b = document.getElementById(id); if (b) b.classList.remove('active'); });
+    tab.classList.add('active');
+    view.style.display = 'block';
+    render();
+    window.scrollTo(0, 0);
+  });
+  others.forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => { view.style.display = 'none'; tab.classList.remove('active'); }); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
 })();
 </script>
 </body>
