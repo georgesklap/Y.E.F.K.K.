@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yefkk-61-20261222-v1';
+const CACHE_NAME = 'yefkk-62-20261225-v1';
 // Μόνο αρχεία που χρησιμοποιεί η εφαρμογή. Τα './' και './index.html' είναι υποχρεωτικά·
 // τα υπόλοιπα αποθηκεύονται ένα-ένα, ώστε ένα αρχείο που λείπει να μην ακυρώνει την εγκατάσταση.
 const REQUIRED_URLS = ['./', './index.html'];
@@ -22,10 +22,11 @@ self.addEventListener('install', (event) => {
   ));
 });
 
+// Σβήνονται μόνο παλιές μνήμες του Μισθολογίου (yefkk-)· στην ίδια διεύθυνση υπάρχουν και άλλες εφαρμογές.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.map((key) => key !== CACHE_NAME ? caches.delete(key) : Promise.resolve())
+      keys.map((key) => key.startsWith('yefkk-') && key !== CACHE_NAME ? caches.delete(key) : Promise.resolve())
     )).then(() => self.clients.claim())
   );
 });

@@ -779,6 +779,9 @@ window.PAY_TABLE = {"ranges":[{"step":"1 (ΦΡΟΥΡΟΣ)","from":0.0,"to":3.0,"
   const $ = id => document.getElementById(id);
   const fmt = n => (Math.round((Number(n)||0)*100)/100).toFixed(2).replace('.', ',');
   const LS = 'eidiko_v22_state';
+  // Τα μόνα κλειδιά αποθήκευσης του Μισθολογίου. Στην ίδια διεύθυνση αποθηκεύουν και άλλες εφαρμογές
+  // (π.χ. το 'yefkk_fs' ανήκει στη ΝΟΜΟΘΕΣΙΑ), γι' αυτό η διαγραφή γίνεται με ακριβή ονόματα, όχι με πρόθεμα.
+  const OWN_KEYS = [LS, 'eidiko_pension_fields', 'yefkk_repo_v1', 'yefkk_tax_v1', 'yefkk_vardies_backup'];
   // Νυχτερινή απασχόληση: 3,33 € ανά ώρα (ν. 5246/2025 άρθρο 24 εβ). Βάρδια 22:00–06:00 = 8 ώρες.
   const NIGHT_HOURLY_RATE = 3.33, NIGHT_HOURS_PER_SHIFT = 8, NIGHT_MONTHLY_HOURS_CAP = 64;
   const NIGHT_SHIFT_RATE = Math.round(NIGHT_HOURS_PER_SHIFT * NIGHT_HOURLY_RATE * 100) / 100; // 26,64 €
@@ -1263,6 +1266,14 @@ window.__yefLast = {calc, regular, bonus, bonusIns, monthlyTaxable, regTax: taxI
   function paidNightsCount(){ const e = $('sumNights'); return e.dataset.paid ?? e.textContent; }
   function paidFivesCount(){ const e = $('sumFivedays'); return e.dataset.paid ?? e.textContent; }
 
+  // Αλλαγή μήνα με τα βέλη: τα πεδία του μισθού ακολουθούν τον μήνα που εμφανίζεται.
+  function showMonth(){
+    renderCalendar();
+    $('nightCount').value = paidNightsCount();
+    $('fiveDaysCount').value = paidFivesCount();
+    compute();
+  }
+
   function clearCurrentMonth(){
     const dim = new Date(calYear, calMonth, 0).getDate();
     for (let d=1; d<=dim; d++){
@@ -1283,15 +1294,17 @@ window.__yefLast = {calc, regular, bonus, bonusIns, monthlyTaxable, regTax: taxI
     for (let d=1; d<=len; d++){
       pattern.push(shifts[iso(calYear, calMonth, d)] || '');
     }
+    // Ο κύκλος συνεχίζει από μήνα σε μήνα και συμπληρώνει μόνο τις κενές ημέρες.
+    let i = 0;
     for (let mi=0; mi<months; mi++){
       let y = calYear;
       let m = calMonth + mi;
       while (m > 12){ m -= 12; y += 1; }
       const dim = new Date(y, m, 0).getDate();
-      for (let d=1; d<=dim; d++){
-        const v = pattern[(d-1) % pattern.length];
+      for (let d=1; d<=dim; d++, i++){
+        const v = pattern[i % pattern.length];
         const key = iso(y, m, d);
-        if (v){ shifts[key] = v; } else { delete shifts[key]; }
+        if (v && !shifts[key]) shifts[key] = v;
       }
     }
     renderCalendar();
@@ -1376,20 +1389,21 @@ window.__yefLast = {calc, regular, bonus, bonusIns, monthlyTaxable, regTax: taxI
     $('prevMonth').addEventListener('click', function(){
       calMonth -= 1;
       if (calMonth < 1){ calMonth = 12; calYear -= 1; }
-      renderCalendar();
+      showMonth();
     });
     $('nextMonth').addEventListener('click', function(){
       calMonth += 1;
       if (calMonth > 12){ calMonth = 1; calYear += 1; }
-      renderCalendar();
+      showMonth();
     });
     $('copyBtn').addEventListener('click', copyCycle);
     $('clearMonthBtn').addEventListener('click', clearCurrentMonth);
     const resetBtn = $('resetStorageBtn');
     if (resetBtn){ resetBtn.addEventListener('click', function(){
-      if (!window.confirm('Να διαγραφούν όλα τα αποθηκευμένα προσωπικά στοιχεία, οι βάρδιες και τα στοιχεία σύνταξης από αυτή τη συσκευή;')) return;
+      if (!window.confirm('Να διαγραφούν όλα τα αποθηκευμένα προσωπικά στοιχεία, οι βάρδιες, τα στοιχεία σύνταξης και τα φορολογικά στοιχεία του Μισθολογίου από αυτή τη συσκευή;')) return;
       // Reset both persistent state and the currently visible form.
-      try { localStorage.clear(); sessionStorage.clear(); }
+      const clearOwn = () => OWN_KEYS.forEach(k => localStorage.removeItem(k));
+      try { clearOwn(); }
       catch(e) { window.alert('Δεν ήταν δυνατή η διαγραφή της αποθήκευσης.'); return; }
       shifts = {};
       selectedShift = 'P';
@@ -1407,7 +1421,7 @@ window.__yefLast = {calc, regular, bonus, bonusIns, monthlyTaxable, regTax: taxI
       });
       // Reset all additional pension inputs and payroll inputs to HTML defaults.
       ['pnBuyWage','pnBuyRate'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='0';});
-      ['borderYes','fiveDaysCount','nightCount','fiveYearsOn','fiveYearsAmount','otherFixed','cycleLen','copyRange'].forEach(id=>{
+      ['borderYes','fiveDaysCount','fiveDaysRate','nightCount','nightRate','fiveYearsOn','fiveYearsAmount','otherFixed','cycleLen','copyRange'].forEach(id=>{
         const e=document.getElementById(id);
         if(!e)return;
         const defaultOption=e.querySelector('option[selected]')||e.querySelector('option');
@@ -1421,8 +1435,10 @@ window.__yefLast = {calc, regular, bonus, bonusIns, monthlyTaxable, regTax: taxI
       ['pnOther','pnPlastic','pnFive','pnBuyMonths','pnBuyWage','pnBuyRate','pnOwedRest','pnLeaveDays','pnSuppFirst','pnSuppPrev','pnTaxKids'].forEach(id=>{
         const e=document.getElementById(id); if(e)e.dispatchEvent(new Event('change',{bubbles:true}));
       });
-      try { localStorage.clear(); sessionStorage.clear(); } catch(e) {}
-      window.alert('Τα προσωπικά στοιχεία και οι αποθηκευμένες βάρδιες μηδενίστηκαν.');
+      try { clearOwn(); } catch(e) {}
+      window.alert('Τα προσωπικά στοιχεία, οι αποθηκευμένες βάρδιες και τα φορολογικά στοιχεία μηδενίστηκαν.');
+      // Οι καρτέλες φόρου και ρεπό κρατούν αντίγραφο στη μνήμη· χωρίς επαναφόρτωση θα το ξαναέγραφαν.
+      location.reload();
     }); }
 
     document.querySelectorAll('input,select').forEach(el => {
