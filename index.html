@@ -122,7 +122,7 @@ body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,
   .panel-top,.cols,.panel-cal,.footer{display:none!important}
   .panel-slip{display:block!important;margin-top:0}
   .topbar{margin-bottom:8px}
-  .topbar .printBtn,#resetStorageBtn{display:none!important}
+  .topbar .printBtn{display:none!important}
   .page{max-width:100%;padding:8px}
   .panel{border:1px solid #bbb;box-shadow:none}
   .panel-slip .line{padding:8px 2px}
@@ -282,7 +282,7 @@ body:has(#pensionView[style*="display: block"]) #salaryView {display:none!import
           <div class="brandSub">Εξωτερικής Φρούρησης – Ειδικό Μισθολόγιο (ΚΑΤ Γ')</div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="printBtn" type="button" onclick="printCalculator('salary')">Εκκαθαριστικό / PDF</button><button class="printBtn" id="resetStorageBtn" type="button">Μηδενισμός αποθήκευσης</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="printBtn" type="button" onclick="printCalculator('salary')">Εκκαθαριστικό / PDF</button></div>
     </header>
 
     <section class="panel panel-top">
@@ -779,9 +779,6 @@ window.PAY_TABLE = {"ranges":[{"step":"1 (ΦΡΟΥΡΟΣ)","from":0.0,"to":3.0,"
   const $ = id => document.getElementById(id);
   const fmt = n => (Math.round((Number(n)||0)*100)/100).toFixed(2).replace('.', ',');
   const LS = 'eidiko_v22_state';
-  // Τα μόνα κλειδιά αποθήκευσης του Μισθολογίου. Στην ίδια διεύθυνση αποθηκεύουν και άλλες εφαρμογές
-  // (π.χ. το 'yefkk_fs' ανήκει στη ΝΟΜΟΘΕΣΙΑ), γι' αυτό η διαγραφή γίνεται με ακριβή ονόματα, όχι με πρόθεμα.
-  const OWN_KEYS = [LS, 'eidiko_pension_fields', 'yefkk_repo_v1', 'yefkk_tax_v1', 'yefkk_vardies_backup'];
   // Νυχτερινή απασχόληση: 3,33 € ανά ώρα (ν. 5246/2025 άρθρο 24 εβ). Βάρδια 22:00–06:00 = 8 ώρες.
   const NIGHT_HOURLY_RATE = 3.33, NIGHT_HOURS_PER_SHIFT = 8, NIGHT_MONTHLY_HOURS_CAP = 64;
   const NIGHT_SHIFT_RATE = Math.round(NIGHT_HOURS_PER_SHIFT * NIGHT_HOURLY_RATE * 100) / 100; // 26,64 €
@@ -1398,48 +1395,6 @@ window.__yefLast = {calc, regular, bonus, bonusIns, monthlyTaxable, regTax: taxI
     });
     $('copyBtn').addEventListener('click', copyCycle);
     $('clearMonthBtn').addEventListener('click', clearCurrentMonth);
-    const resetBtn = $('resetStorageBtn');
-    if (resetBtn){ resetBtn.addEventListener('click', function(){
-      if (!window.confirm('Να διαγραφούν όλα τα αποθηκευμένα προσωπικά στοιχεία, οι βάρδιες, τα στοιχεία σύνταξης και τα φορολογικά στοιχεία του Μισθολογίου από αυτή τη συσκευή;')) return;
-      // Reset both persistent state and the currently visible form.
-      const clearOwn = () => OWN_KEYS.forEach(k => localStorage.removeItem(k));
-      try { clearOwn(); }
-      catch(e) { window.alert('Δεν ήταν δυνατή η διαγραφή της αποθήκευσης.'); return; }
-      shifts = {};
-      selectedShift = 'P';
-      calYear = new Date().getFullYear();
-      calMonth = new Date().getMonth() + 1;
-      const defaults = {
-        insurance:'post93', family:'single', kids:'0', dependents:'0',
-        birthDate:'', hireDate:'', preServiceMonths:'0',
-        pnOther:'0', pnPlastic:'0', pnFive:'0', pnBuyMonths:'0',
-        pnOwedRest:'0', pnLeaveDays:'0', pnSuppFirst:'', pnSuppPrev:'0', pnTaxKids:'0', repoOpening:'0', repoCorrection:'0', hoursOpening:'0', hoursCorrection:'0', mayOverride:''
-      };
-      Object.entries(defaults).forEach(([id,value])=>{
-        const element = document.getElementById(id);
-        if (element) element.value=value;
-      });
-      // Reset all additional pension inputs and payroll inputs to HTML defaults.
-      ['pnBuyWage','pnBuyRate'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='0';});
-      ['borderYes','fiveDaysCount','fiveDaysRate','nightCount','nightRate','fiveYearsOn','fiveYearsAmount','otherFixed','cycleLen','copyRange'].forEach(id=>{
-        const e=document.getElementById(id);
-        if(!e)return;
-        const defaultOption=e.querySelector('option[selected]')||e.querySelector('option');
-        e.value=defaultOption?defaultOption.value:(e.getAttribute('value')||'0');
-      });
-      $('calcDate').value=todayISO();
-      setShiftButtons();
-      renderCalendar();
-      compute();
-      // Recalculate the pension panel without retaining the previous user's values.
-      ['pnOther','pnPlastic','pnFive','pnBuyMonths','pnBuyWage','pnBuyRate','pnOwedRest','pnLeaveDays','pnSuppFirst','pnSuppPrev','pnTaxKids'].forEach(id=>{
-        const e=document.getElementById(id); if(e)e.dispatchEvent(new Event('change',{bubbles:true}));
-      });
-      try { clearOwn(); } catch(e) {}
-      window.alert('Τα προσωπικά στοιχεία, οι αποθηκευμένες βάρδιες και τα φορολογικά στοιχεία μηδενίστηκαν.');
-      // Οι καρτέλες φόρου και ρεπό κρατούν αντίγραφο στη μνήμη· χωρίς επαναφόρτωση θα το ξαναέγραφαν.
-      location.reload();
-    }); }
 
     document.querySelectorAll('input,select').forEach(el => {
       el.addEventListener('input', compute);
@@ -2148,7 +2103,7 @@ el('tabSalary').addEventListener('click',()=>show('salary'));el('tabPension').ad
 @page {size:A4; margin:11mm;}
 @media print {
   html,body {background:#fff!important;color:#172132!important;zoom:1!important;margin:0!important;padding:0!important;}
-  .calc-tabs,.printBtn,.pension-print-toolbar,#resetStorageBtn {display:none!important;}
+  .calc-tabs,.printBtn,.pension-print-toolbar {display:none!important;}
   #salaryView,#pensionView {background:white!important;min-height:0!important;}
   body.print-salary #salaryView {display:block!important;}
   body.print-salary #pensionView {display:none!important;}
